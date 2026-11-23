@@ -23,8 +23,6 @@ App Server compute:\
 
 
 
-
-
 ### 1. 如何保证生产Global unique ID ？ Snowflake-style ID
 
 Snowflake-style ID 最早来自 **Twitter（现在的 X）在 2010 年公开的 Snowflake 项目**。Twitter 当时需要为大量 Tweet 等对象生成 ID，但传统数据库的 auto-increment ID 很难在多台机器、多个数据中心同时扩展：大家都去请求同一个 counter，会形成中心化瓶颈和单点风险。 Annotation 1 ([blog.x.com](https://blog.x.com/en/engineering/announcing-snowflake), [github.com](https://github.com/twitter-archive/snowflake))
@@ -61,3 +59,24 @@ Snowflake ID 很适合：Tweet ID、订单 ID、消息 ID、短链接内部 ID �
 * **最终安全网**：数据库仍拒绝重复 `shortCode`
 
 这样你展示的是：先选简单可行的方案，再在规模需要时升级，而不是背诵某个技术名词。
+
+
+
+#### 2: Read Scale: "How do you handle millions of concurrent reads for the same cached data?"Hot key issues in Cache layer? <a href="#how-do-you-handle-millions-of-concurrent-reads-for-the-same-cached-data" id="how-do-you-handle-millions-of-concurrent-reads-for-the-same-cached-data"></a>
+
+Implement request coalescing pattern: basically if we have 5K request for the same key, we will make it a signle request to the cache storage instead of asking 5k times to produce hot read on a single key.  Request Coalesce reduces the backend load from potentially infinite to exactly N ( few).
+
+
+
+When coalescing isn't enough for extreme loads, you need to distribute the load itself. ⇒ **Cache Key Fanout:**
+
+Cache key fanout spreads a single hot key across multiple cache entries. Instead of storing the celebrity's post under one key, you store identical copies under ten different keys. So client can randomly pick one to spreading the requests workload. You can do this by just appending a random number or add salt to the key, like feed:taylor-swift:1, feed:taylor-swift:2, etc.
+
+The trade-off with fanout is memory usage, cache consistency and complex validations in the server logic. You're storing the same data multiple times, and invalidation becomes more complex since you need to clear all copies. But for read-heavy scenarios where the hot key problem threatens availability, this redundancy is a small price for staying online.
+
+
+
+
+
+
+
