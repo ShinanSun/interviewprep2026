@@ -46,6 +46,7 @@ Short URL 例子：
   * Read latency on redirection (<100ms)， for example SLA with p99 under 100 ms.
   * Write Latency on url creation, should be reponsilve, can tolerance with p99 < 300-500ms
 * <mark style="background-color:$primary;">Scalable</mark> to 1B urls and 100M DAU
+* <mark style="background-color:$primary;">Fault tolerance</mark> on uploads. If the upload fails halfway through due to a network hiccup, user should be able to resume where they left off rather tahn restarting from scratch.
 
 {% hint style="info" %}
 还有一个可以callout 的characteristics： The System **read-to-write ratio**&#x20;
