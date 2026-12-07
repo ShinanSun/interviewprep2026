@@ -76,6 +76,14 @@ The trade-off with fanout is memory usage, cache consistency and complex validat
 
 
 
+3. How to scale Redis cluster to handle high concurrent users request? How do you scale your cache infrastructure to handle 10M concurrent users requesting feeds?
+
+"With 10M concurrent users requesting feeds, a single cache instance can only handle \~100k requests per second, creating a massive bottleneck. The solution is regional cache masters with read replicas. Each region deploys one cache master that stores the complete regional feed (\~2000 recent articles), with multiple read replicas to distribute query load. Write operations from our feed generation workers go to the master, while user feed requests are load-balanced across all replicas. Since regional feeds are small enough to fit entirely in memory, we avoid complex sharding and can scale read capacity simply by adding replicas. With \~100 cache instances total across regions, we can handle the 10M concurrent requests while maintaining sub-200ms response times."
+
+
+
+
+
 
 
 
