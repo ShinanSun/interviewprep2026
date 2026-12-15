@@ -82,7 +82,76 @@ The trade-off with fanout is memory usage, cache consistency and complex validat
 
 
 
+4. How would you make the Redis check and insert safe when two duplicate clicks for the same user and ad arrive at nearly the same time on different servers?
 
+This is a two server race issue in Redis. Redis has a atomic check and set operation. Redis check the key existence first before creating a new insertion. So only one of the two concurrent request can succeed.&#x20;
+
+In DB, this context is called **row-level lock. Row-level lock** means locking one relational database record so only one transaction can change it at a time.&#x20;
+
+
+
+5. How would you handle hot partition for write into DB that would potentially overwhelm the database?
+
+To address this, we can dynamically distribute the load by appending a random numerical suffix to the HOT partition key of each adId for these high-traffic ads. For instance, for a popular ad, instead of having a single partition key, we would create multiple keys like ‘adId:1’, ‘adId:2’, etc., up to ‘adId:10’.
+
+This spreads the load across ten partitions, significantly mitigating the risk of any single partition becoming a bottleneck.
+
+
+
+6. Handling continunous event stream processing?
+
+* real-live stream processing pipeline: client -> event processor -> kinesis stream/kafka -> flink/Spark mapreduce processor (for aggreting data in a window) -> store in DB -> data analyzer server -> client side viewing the analytic metrics
+* for data integrity and fault toleracene, we can add a periodic reconsiliation server: where we periodically run a cron scheduler to fix any incorrect data and correct them in the DB.  Kafka-> S3 -> MapReducer server (bind with cron schedular) -> write and correct rows in DB when conflicts
+
+
+
+7. handling idempotency? click once vs click N times is the same result
+
+* add a redis with a unique key to deduplicate the procedures to make sure the operation is legitiment. The unique key can be like ad\_id + user\_id + impression\_id ...&#x20;
+
+&#x20;    &#x20;
+
+If we have tens of thousands of comments or feeds or posts to display for a specific user, how can we allower users to "infinite scrolling" ??&#x20;
+
+
+
+#### Viewers can see comments made before they joined the live feed <a href="#id-3-viewers-can-see-comments-made-before-they-joined-the-live-feed" id="id-3-viewers-can-see-comments-made-before-they-joined-the-live-feed"></a>
+
+When a user joins a live video, they need two things:
+
+1. They should immediately start seeing new comments as they are posted in real-time
+2. They should see a history of comments that were posted before they joined
+
+For the history of comments, users should be able to scroll up to view progressively older comments - this UI pattern is called "<a href="https://builtin.com/ux-design/infinite-scroll" target="_blank">infinite scrolling</a>" and is commonly used in chat applications.We can fetch the initial set of recent comments using our GET /comments/:liveVideoId endpoint.&#x20;
+
+SOLUTION:\
+Pagination is a common technique used to break up a large set of results into smaller chunks. It is typically used in conjunction with infinite scrolling to allow users to load more results as they scroll down the page.Whenever you have a requirement that involves loading a large set of results, you should consider pagination.When it comes to implementing pagination, there are two main approaches: offset pagination and cursor pagination.
+
+A better approach is to use cursor pagination. Cursor pagination is a technique that uses a cursor to specify the starting point for fetching a set of results.&#x20;
+
+Additionally, cursor pagination is stable, meaning that if a comment is added or deleted while the user is scrolling, the cursor will still point to the correct item in the list of results.
+
+**Example request:**&#x20;
+
+When the user opens a live video or news feed page, the client automatically requests the newest page of comments.
+
+```
+GET /comments/video1?pageSize=10&sort=desc
+```
+
+The server returns comments newest first. The client displays them and saves the **oldest** comment's cursor, because that is the boundary for loading older history.
+
+```
+{  "comments": [    { "commentId": "105", "createdAt": "..." },    { "commentId": "104", "createdAt": "..." },    { "commentId": "103", "createdAt": "..." }  ],  "nextCursor": "103"}
+```
+
+When the user scrolls up, the client sends that cursor. Cusor key can be a compound hash key of last comment id and timestamp (createdAt for comment object)
+
+```
+GET /comments/video1?cursor={lastCommentId+createdAt}&pageSize=10&sort=desc
+
+GET /comments/video1?nextCursor={}&pageSize=10&limit=10
+```
 
 
 

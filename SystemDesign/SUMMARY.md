@@ -11,3 +11,6 @@
 * [📶System Design Networking 101](<README (1).md>)
 * [SD - 现场5步模版](systemdesign/sd-xian-chang-5-bu-mo-ban.md)
 * [常见 practices](systemdesign/chang-jian-practices.md)
+* [Database 的选择](systemdesign/database-de-xuan-ze.md)
+* [Kafka](systemdesign/kafka.md)
+* [Design 分类](systemdesign/design-fen-lei.md)
