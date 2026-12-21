@@ -14,3 +14,4 @@
 * [Database 的选择](systemdesign/database-de-xuan-ze.md)
 * [Real-time Update](systemdesign/real-time-update.md)
 * [Design 分类](systemdesign/design-fen-lei.md)
+* [Contention](systemdesign/contention.md)
