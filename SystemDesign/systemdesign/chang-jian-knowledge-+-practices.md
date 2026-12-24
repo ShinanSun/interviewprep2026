@@ -1,6 +1,6 @@
-# 常见 practices
+# 常见 knowledge + practices
 
-
+numbers to know
 
 Cache / active working data → RAM
 
@@ -155,5 +155,60 @@ GET /comments/video1?nextCursor={}&pageSize=10&limit=10
 
 
 
+#### CDN and DNS
 
+**DNS and CDN are different layers**, though one company (such as Cloudflare) can provide both.
+
+```
+User → DNS → finds where to go
+User → CDN → receives cached/edge-served content
+```
+
+<table data-header-hidden><thead><tr><th width="157.412353515625"></th><th></th><th></th></tr></thead><tbody><tr><td></td><td>DNS</td><td>CDN</td></tr><tr><td>Main job</td><td>Resolves domain name → IP / endpoint</td><td>Delivers content from an edge location</td></tr><tr><td>Example</td><td><code>api.example.com → 203.0.113.10</code></td><td>Serve images, JS, video near the user</td></tr><tr><td>Typical data</td><td>DNS records: A, AAAA, CNAME, MX</td><td>Cached static assets; sometimes API proxying</td></tr><tr><td>Performance impact</td><td>Fast routing lookup</td><td>Reduces latency and origin-server load</td></tr></tbody></table>
+
+They often work together:
+
+```
+User requests www.example.com
+→ DNS returns a Cloudflare / CloudFront endpoint
+→ CDN edge serves cached content
+→ CDN contacts your origin only on a cache miss
+```
+
+So: **DNS tells the browser where to go; CDN helps deliver the content efficiently once it gets there.**
+
+
+
+Exactly. Same cloud provider may offer both, but they are separate services:
+
+| Cloud      | DNS service    | CDN / edge-delivery service |
+| ---------- | -------------- | --------------------------- |
+| AWS        | Route 53       | CloudFront                  |
+| GCP        | Cloud DNS      | Cloud CDN                   |
+| Azure      | Azure DNS      | Azure Front Door            |
+| Cloudflare | Cloudflare DNS | Cloudflare CDN              |
+
+A typical AWS setup is:
+
+```
+www.example.com
+   ↓ DNS lookup
+Route 53
+   ↓ Alias record
+CloudFront distribution
+   ↓ cache miss only
+Your origin: ALB / API Gateway / S3 / EC2
+```
+
+Route 53 is responsible for answering “where should `www.example.com` go?” CloudFront is responsible for caching/proxying content at edge locations. AWS documents this as a Route 53 alias record pointing to a CloudFront distribution. ([docs.aws.amazon.com](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-to-cloudfront-distribution.html))
+
+You can also mix providers:
+
+```
+Route 53 DNS → Cloudflare CDN
+Cloudflare DNS → CloudFront CDN
+Cloud DNS → CloudFront CDN
+```
+
+DNS only needs to point the domain to the CDN endpoint. GCP similarly separates Cloud DNS from Cloud CDN, while Azure DNS and Azure Front Door are separate services. ([docs.cloud.google.com](https://docs.cloud.google.com/dns/docs), [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/frontdoor/))
 

@@ -1,6 +1,6 @@
 # Design 分类
 
-Live Video
+#### Live Video
 
 A Twitch gamer streaming live. A YouTube creator hosting a live cooking show. A company broadcasting a product launch.
 
@@ -14,12 +14,13 @@ A livestream is usually one broadcaster to many viewers. A video meeting is many
 
 <table><thead><tr><th width="118.57464599609375">Type</th><th width="217.0703125">Example</th><th>What happens</th></tr></thead><tbody><tr><td>Live video</td><td>A creator streams a cooking show on YouTube Live</td><td>One broadcaster sends video and audio to many viewers.</td></tr><tr><td>Live comments</td><td>Viewers write “That looks delicious!” beside the cooking stream</td><td>Each comment is saved, then pushed to people watching that same stream.</td></tr><tr><td>Chat room</td><td>A Discord channel for a study group</td><td>Members send text messages to each other and can catch up on messages later.</td></tr><tr><td>Video meeting</td><td>A Zoom team meeting</td><td>Each participant sends and receives live audio and video through media servers.</td></tr></tbody></table>
 
-
-
-
-
 One way communication use SSE boardcasting events:\
 To achieve true real-time comment delivery, we should replace our polling mechanism with Server-Sent Events (SSE). When a viewer joins a live video, they establish a one-way SSE connection to our Comment Management Service. The service maintains this connection and pushes new comments to the client as they arrive.
 
 SSE is perfect for our use case because it's optimized for server-to-client streaming, which matches our comment broadcast pattern. It's more lightweight than WebSockets since we only need one-way communication. It handles reconnection automatically, and it works over standard HTTP, making it easier to implement and maintain. The flow would be: when a new comment is posted, **our service immediately pushes it through the established SSE connections to all viewers of that video**, achieving sub-200 ms latency without the overhead of polling.
 
+
+
+
+
+<br>
