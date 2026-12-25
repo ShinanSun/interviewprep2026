@@ -42,3 +42,82 @@ console.log(maxHeap.dequeue()); // ['C', 20]
 
 ```
 
+
+
+How to Construct Class in JS?&#x20;
+
+
+
+```
+ class Node {
+    constructor(key, val) {
+        this.key = key;
+        this.val = val;
+        this.prev = null
+        this.next = null;
+    }
+ }
+
+class LRUCache {
+    constructor (capacity) {
+        this.capacity = capacity;
+        this.size = 0;
+        this.cache = new Map();
+        this.head = new Node(0);
+        this.tail = new Node(0);
+        
+        //setup
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
+    }
+
+    get(key) {
+        if (!this.cache.get(key)) return -1;
+        let node = this.cache.get(key);
+
+        // shuffle to the front: head ↔ LRU ↔ ... ↔ MRU ↔ tail
+        this.remove(node);
+        this.add(node);
+        return node.val;
+    } 
+
+    put(key, value) {
+        let oldNode = this.cache.get(key);
+        if (oldNode) {
+            this.remove(oldNode)
+        }
+        
+        let node = new Node(key, value);
+        this.cache.set(key, node);
+        this.add(node);
+        if(this.size > this.capacity) {
+            // evict one
+            let lru = this.head.next
+            this.remove(lru);
+            this.cache.delete(lru.key);
+        }
+    }
+//head ↔ LRU ↔ ... ↔ MRU ↔ tail
+    add(node) {
+        this.cache.set(node.key, node);
+
+        let mru = this.tail.prev;
+        this.tail.prev = node;
+        node.prev = mru;
+        mru.next = node;
+        node.next = this.tail;
+        this.size++;
+
+    }
+
+    remove(node) {
+        this.cache.delete(node.key);
+
+        let prev = node.prev;
+        let next = node.next;
+        prev.next = next;
+        next.prev = prev;
+        this.size--;
+    }
+}
+```
