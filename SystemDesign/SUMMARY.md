@@ -1,10 +1,14 @@
 # Table of contents
 
+* [JavaScript 常用method](README.md)
+
 ## Coding
 
-* [判断一个graph 有没有圈?](README.md)
-* [JavaScript 常用method](coding/javascript-chang-yong-method.md)
-* [最短路径](coding/zui-duan-lu-jing.md)
+* [\[DFS\]判断一个graph 有没有圈?](coding/dfs-pan-duan-yi-ge-graph-you-mei-you-quan.md)
+* [\[DFS\] backtracking](coding/dfs-backtracking.md)
+* [\[BFS\]求最短路径](coding/bfs-qiu-zui-duan-lu-jing.md)
+* [双指针|滑窗|栈|链表|二分查找|Heap](coding/shuang-zhi-zhen-hua-chuang-zhan-lian-biao-er-fen-cha-zhao-heap.md)
+* [DP 动态规划](coding/dp-dong-tai-gui-hua.md)
 
 ## SystemDesign
 

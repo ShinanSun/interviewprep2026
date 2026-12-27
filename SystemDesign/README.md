@@ -1,134 +1,123 @@
 ---
-description: graph
+description: method
 ---
 
-# 判断一个graph 有没有圈?
+# JavaScript 常用method
+
+#### PriorityQueue
+
+排序规则速查
+
+* **从小到大（小顶堆 Min-Heap）：** `(a, b) => a[1] - b[1]`
+* **从大到小（大顶堆 Max-Heap）：** `(a, b) => b[1] - a[1]`
+
+```
+//min heap
+const minHeap = new PriorityQueue((a, b) => a[1] - b[1]);
+
+// 2. Add/remote elements: O(log n)
+minHeap.enqueue(10);
+minHeap.enqueue(5);
+const smallest = minHeap.dequeue();
+
+// 3. Peek at the smallest element: O(1)
+const top = minHeap.front(); 
+
+// 5. Check size or emptiness: O(1)
+console.log(minHeap.size());    // 1
+console.log(minHeap.isEmpty()); // false
+
+
+// 大顶堆：按索引 1 的值从大到小排列
+const maxHeap = new PriorityQueue((a, b) => b[1] - a[1]);
+
+maxHeap.enqueue(['A', 10]);
+maxHeap.enqueue(['B', 30]);
+maxHeap.enqueue(['C', 20]);
+
+console.log(maxHeap.front());   // ['B', 30]
+console.log(maxHeap.dequeue()); // ['B', 30]
+console.log(maxHeap.dequeue()); // ['C', 20]
+
+
+```
 
 
 
-先问自己：这是 **undirected graph** 还是 **directed graph**？判断 cycle 的方法不同。
-
-> **Cycle = 沿着边一直走，最终又回到了当前路径上已经见过的 node。**
-
-### 1. Undirected graph
-
-如何判断有圈？ 到达同一个current node 有两条path。一条from parent node，合理的。 如果它不是你刚刚来的 `parent`，就有 cycle。
-
-<mark style="background-color:red;">关键：Cycle: a current node has a marked neighbor, that neighbor is not the parent, ⇒ different path, cycle</mark>
+How to Construct Class in JS?&#x20;
 
 
 
 ```
-function hasCycleUndirected(adjList, n) {
-  const visited = new Set();
+ class Node {
+    constructor(key, val) {
+        this.key = key;
+        this.val = val;
+        this.prev = null
+        this.next = null;
+    }
+ }
 
-  function dfs(node, parent) {
-    visited.add(node);
-
-    for (const neighbor of adjList.get(node)) {
-      if (!visited.has(neighbor)) {
-        if (dfs(neighbor, node)) return true;
-      } else if (neighbor !== parent) {
-        return true; // visited neighbor, but not the edge we came from
-      }
+class LRUCache {
+    constructor (capacity) {
+        this.capacity = capacity;
+        this.size = 0;
+        this.cache = new Map();
+        this.head = new Node(0);
+        this.tail = new Node(0);
+        
+        //setup
+        this.head.next = this.tail;
+        this.tail.prev = this.head;
     }
 
-    return false;
-  }
+    get(key) {
+        if (!this.cache.get(key)) return -1;
+        let node = this.cache.get(key);
 
-  for (let node = 0; node < n; node++) {
-    if (!visited.has(node) && dfs(node, -1)) {
-      return true;
+        // shuffle to the front: head ↔ LRU ↔ ... ↔ MRU ↔ tail
+        this.remove(node);
+        this.add(node);
+        return node.val;
+    } 
+
+    put(key, value) {
+        let oldNode = this.cache.get(key);
+        if (oldNode) {
+            this.remove(oldNode)
+        }
+        
+        let node = new Node(key, value);
+        this.cache.set(key, node);
+        this.add(node);
+        if(this.size > this.capacity) {
+            // evict one
+            let lru = this.head.next
+            this.remove(lru);
+            this.cache.delete(lru.key);
+        }
     }
-  }
+//head ↔ LRU ↔ ... ↔ MRU ↔ tail
+    add(node) {
+        this.cache.set(node.key, node);
 
-  return false;
+        let mru = this.tail.prev;
+        this.tail.prev = node;
+        node.prev = mru;
+        mru.next = node;
+        node.next = this.tail;
+        this.size++;
+
+    }
+
+    remove(node) {
+        this.cache.delete(node.key);
+
+        let prev = node.prev;
+        let next = node.next;
+        prev.next = next;
+        next.prev = prev;
+        this.size--;
+    }
 }
-```
-
-为什么需要 `parent`？
-
-```
-0 — 1
-```
-
-从 `0` 走到 `1` 后，\`1\` 会看到 neighbor `0`，但这只是原路返回，不是 cycle。
-
-***
-
-### 2. Directed graph
-
-普通 `visited` 不够。你要知道一个 node 是否还在**当前 DFS path** 上。
-
-使用三种状态：
-
-```
-0 = unvisited
-1 = visiting   // currently in DFS path
-2 = visited    // fully processed
-```
-
-如果走到一个 `visiting` node，就形成 cycle。
-
-```
-function hasCycleDirected(adjList, n) {
-  const state = new Array(n).fill(0);
-
-  function dfs(node) {
-    state[node] = 1; // visiting
-
-    for (const neighbor of adjList.get(node)) {
-      if (state[neighbor] === 1) {
-        return true; // back edge → cycle
-      }
-
-      if (state[neighbor] === 0 && dfs(neighbor)) {
-        return true;
-      }
-    }
-
-    state[node] = 2; // done
-    return false;
-  }
-
-  for (let node = 0; node < n; node++) {
-    if (state[node] === 0 && dfs(node)) {
-      return true;
-    }
-  }
-
-  return false;
-}
-```
-
-例子：
-
-```
-0 → 1 → 2
-    ↑   ↓
-    └───┘
-```
-
-DFS path 是：
-
-```
-0 → 1 → 2
-```
-
-当 `2` 再指向仍处于 `visiting` 状态的 `1`，说明：
-
-```
-1 → 2 → 1
-```
-
-有 cycle。
-
-### 最短记忆
-
-```
-Undirected:
-visited neighbor AND neighbor !== parent → cycle
-
-Directed:
-edge to a node currently in DFS path / visiting → cycle
 ```
