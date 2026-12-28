@@ -414,7 +414,46 @@ function binarySearchOnAnswer(left, right) {
 
 ## 7. Heap
 
+Heap 是一种 Complete Binary Tree（完全二叉树）。
 
+<figure><img src="../.gitbook/assets/image (22).png" alt=""><figcaption></figcaption></figure>
+
+<table data-header-hidden><thead><tr><th width="185.078125"></th><th width="454.74609375"></th><th></th></tr></thead><tbody><tr><td style="background-color:$secondary;"><strong>Operation</strong></td><td style="background-color:$secondary;"><strong>Built-in Method</strong></td><td style="background-color:$secondary;"><strong>Time Complexity</strong></td></tr><tr><td>Peek（查看 Top）</td><td>heap.front()</td><td>O(1)</td></tr><tr><td>Push（插入）</td><td>heap.enqueue()</td><td>O(log n)</td></tr><tr><td>Pop（删除 Top）</td><td>heap.dequeue()</td><td>O(log n)</td></tr><tr><td>Heapify（构建 Heap）</td><td>new PriorityQueue((a, b)⇒ a-b, <mark style="background-color:$info;"><strong>nums_array)</strong></mark></td><td>O(n)</td></tr><tr><td></td><td>heap.size()</td><td></td></tr><tr><td></td><td>heap.isEmpty()</td><td></td></tr></tbody></table>
+
+```
+const maxHeap = new PriorityQueue((a, b) => b - a);
+
+const minHeap = new PriorityQueue((a, b) => a - b);
+minHeap.enqueue(10);
+minHeap.enqueue(3);
+minHeap.enqueue(7);
+
+minHeap.front();    // 3
+minHeap.dequeue();  // removes 3
+minHeap.front();    // 7
+```
+
+**Heap（堆）题型：核心思想与解题思路总结**
+
+Heap 最重要的不是排序，而是：**快速维护一组元素中的最大值或最小值，每次都能在 O(1) 时间拿到当前最重要的元素， 如果题目需要反复从一组数据中取最大值或最小值，而不是一次性排序，优先考虑 Heap。**
+
+**核心原则：保留什么，就用相反方向的 Heap 淘汰最差的候选者。**
+
+8. 想保留最大的 K 个 → 用 Min Heap 淘汰最小的。
+9. 想保留最小的 K 个 → 用 Max Heap 淘汰最大的。
+10. 想保留最近的 K 个 → 用 Max Heap 淘汰最远的。
+
+**K Largest → Min Heap**
+
+**K Smallest → Max Heap**
+
+**Top K Frequent → HashMap + Min Heap**
+
+**K Closest → Max Heap**
+
+**Merge K Lists → Min Heap**
+
+**Median → Two Heaps**
 
 
 
