@@ -1,6 +1,6 @@
 # DFS & Backtracking
 
-#### 1.0 DFS 通用版&#x20;
+## 1.0 DFS 通用版&#x20;
 
 注意：Tree DFS 通常不需要 `visited`，因为树没有环；Graph DFS 通常需要。
 
@@ -57,7 +57,7 @@ function numberOfIslands(grid) {
 }
 ```
 
-#### **2.0 Boundary DFS（边界 DFS）**
+#### **1.2 Boundary DFS（边界 DFS）**
 
 **核心思想：反向思考，从边界出发找连通区域。**
 
@@ -69,7 +69,7 @@ function numberOfIslands(grid) {
 
 
 
-#### 3.0  Child -> Parent: return a value :up:
+#### 1.3  Child -> Parent: return a value :up:
 
 **子节点算结果，返回给父节点；父节点收集结果，再向上返回。**
 
@@ -96,7 +96,7 @@ function dfs(node) {
 }
 ```
 
-#### **4.0  Parent → Child 用 parameter pass value down**
+#### **1.4  Parent → Child 用 parameter pass value down**
 
 * Parent 把信息通过参数传给 Child。
 * Child 根据传入的信息继续 DFS。
@@ -118,7 +118,7 @@ Graph traversal is similar :
 
 <table data-header-hidden><thead><tr><th></th><th></th></tr></thead><tbody><tr><td style="background-color:$secondary;">Direction</td><td style="background-color:$secondary;">How to pass information</td></tr><tr><td>Current vertex → Neighbor</td><td>Parameters</td></tr><tr><td>Neighbor → Current vertex</td><td>Return value</td></tr><tr><td>Shared across all vertices</td><td><code>visited</code> / global state</td></tr></tbody></table>
 
-#### 5.0 Build Adjacency List
+#### 1.5 Build Adjacency List
 
 
 
@@ -146,4 +146,14 @@ for (const [u, v] of edges) {
 }
 
 ```
+
+
+
+## 2.0 Backtracking: Choose, Explore & Undo
+
+<figure><img src="../.gitbook/assets/image (23).png" alt=""><figcaption></figcaption></figure>
+
+
+
+
 
